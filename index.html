@@ -3,43 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BTW & WKa Beslisboom</title>
+<title>BTW Verlegging & WKa Beslisboom</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
-  /* KLEURENPALET (Geel, Zwart, Wit) */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
   :root {
-    --accent-yellow: #FFD100;
-    --dark-black: #1a1a1a;
-    --grey-text: #555555;
-    --bg: #f4f4f4;
+    --bg: #f8f9fa;
     --surface: #ffffff;
-    --border: #dddddd;
+    --surface2: #ffffff;
+    --border: #e0e0e0;
+    --accent: #FFD100; /* Geel */
+    --accent-dark: #1a1a1a; /* Zwart */
+    --accent-light: #fff3bf;
     --green: #28a745;
     --green-dim: #e8f5e9;
     --red: #dc3545;
     --red-dim: #fdecea;
     --amber: #d29922;
     --amber-dim: #fff8e1;
-    --info-blue: #0066cc;
+    --text: #1a1a1a;
+    --text-muted: #4a4a4a;
+    --text-dim: #767676;
+    --info: #0066cc;
     --info-dim: #e3f2fd;
   }
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
     font-family: 'IBM Plex Sans', sans-serif;
     background: var(--bg);
-    color: var(--dark-black);
+    color: var(--text);
     min-height: 100vh;
     line-height: 1.6;
   }
 
   /* HEADER */
   .header {
-    background: var(--dark-black);
-    border-bottom: 4px solid var(--accent-yellow);
-    padding: 16px 32px;
+    background: var(--accent-dark);
+    border-bottom: 4px solid var(--accent);
+    padding: 20px 32px;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -49,12 +52,12 @@
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
   }
   .header-badge {
-    background: var(--accent-yellow);
-    color: var(--dark-black);
+    background: var(--accent);
+    color: var(--accent-dark);
     font-family: 'IBM Plex Mono', monospace;
     font-size: 11px;
     font-weight: 700;
-    padding: 4px 10px;
+    padding: 3px 8px;
     border-radius: 2px;
     letter-spacing: 0.05em;
   }
@@ -63,166 +66,182 @@
     font-weight: 600;
     color: #fff;
   }
-  .progress-container {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .progress-label { font-size: 11px; color: #aaa; font-weight: 600; }
   .progress-bar {
     height: 4px;
     background: #333;
-    width: 120px;
+    width: 150px;
     border-radius: 2px;
     overflow: hidden;
   }
   .progress-fill {
     height: 100%;
-    background: var(--accent-yellow);
+    background: var(--accent);
     transition: width 0.4s ease;
   }
 
   /* LAYOUT */
   .layout {
     display: grid;
-    grid-template-columns: 1fr 420px;
+    grid-template-columns: 1fr 400px;
     gap: 0;
-    max-width: 1600px;
+    min-height: calc(100vh - 75px);
+    max-width: 1800px;
     margin: 0 auto;
   }
 
-  /* MAIN CONTENT */
+  /* MAIN PANEL */
   .main {
     padding: 40px 48px;
-    background: var(--bg);
-    min-height: calc(100vh - 70px);
+    background: #fff;
   }
+
+  /* BREADCRUMB */
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .crumb {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .crumb.active { color: var(--accent-dark); font-weight: 600; }
+  .crumb-sep { color: var(--border); font-size: 12px; }
 
   /* STEP CARD */
   .step-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 4px;
-    padding: 40px;
+    padding: 32px;
     margin-bottom: 24px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
   }
   .step-number {
     font-family: 'IBM Plex Mono', monospace;
-    font-size: 12px;
-    color: var(--dark-black);
-    background: var(--accent-yellow);
-    display: inline-block;
-    padding: 2px 8px;
-    margin-bottom: 16px;
-    font-weight: 600;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    text-transform: uppercase;
   }
   .step-question {
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 600;
-    margin-bottom: 12px;
+    color: var(--text);
+    margin-bottom: 8px;
   }
   .step-hint {
     font-size: 14px;
-    color: var(--grey-text);
-    margin-bottom: 32px;
+    color: var(--text-muted);
+    margin-bottom: 28px;
     padding-left: 12px;
-    border-left: 3px solid var(--accent-yellow);
+    border-left: 3px solid var(--accent);
   }
 
-  /* BUTTONS */
+  /* CHOICE BUTTONS */
   .choices { display: flex; flex-direction: column; gap: 12px; }
   .choice-btn {
     display: flex;
     align-items: center;
     gap: 16px;
-    background: var(--surface);
+    background: #fff;
     border: 2px solid var(--border);
-    padding: 16px 24px;
+    padding: 18px 24px;
     cursor: pointer;
     transition: all 0.2s;
     text-align: left;
-    font-size: 15px;
   }
-  .choice-btn:hover { border-color: var(--dark-black); transform: translateX(5px); }
-  .choice-btn.yes:hover { border-color: var(--green); }
-  .choice-btn.no:hover { border-color: var(--red); }
+  .choice-btn:hover {
+    border-color: var(--accent-dark);
+    transform: translateX(5px);
+  }
   .choice-icon {
-    width: 30px; height: 30px; border-radius: 2px;
+    width: 32px; height: 32px; border-radius: 2px;
     display: flex; align-items: center; justify-content: center;
-    font-weight: 700; background: #f0f0f0;
+    font-weight: 700; font-family: 'IBM Plex Mono', monospace;
+    background: #f0f0f0;
   }
-  .restart-btn {
-    background: var(--dark-black); color: #fff; border: none;
-    padding: 12px 24px; cursor: pointer; font-weight: 600;
-    text-transform: uppercase; font-size: 12px; margin-top: 10px;
-  }
-  .restart-btn:hover { background: var(--accent-yellow); color: var(--dark-black); }
+  .choice-btn.yes:hover .choice-icon { background: var(--green); color: #fff; }
+  .choice-btn.no:hover .choice-icon { background: var(--red); color: #fff; }
 
-  /* SIDEBAR KENNISBANK */
-  .sidebar {
-    background: #fff;
-    border-left: 1px solid var(--border);
+  /* RESULT CARDS */
+  .result-card {
+    border-radius: 4px;
     padding: 32px;
-    height: calc(100vh - 70px);
-    overflow-y: auto;
-    position: sticky;
-    top: 70px;
+    margin-bottom: 24px;
+    border-left: 8px solid;
   }
-  .sidebar-title {
+  .result-card.verlegd { background: var(--green-dim); border-color: var(--green); }
+  .result-card.normaal { background: var(--red-dim); border-color: var(--red); }
+  .result-card.check { background: var(--amber-dim); border-color: var(--amber); }
+
+  .result-title { font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+  .result-desc { font-size: 15px; margin-bottom: 20px; }
+
+  /* SIDE PANEL */
+  .sidebar {
+    background: #fdfdfd;
+    border-left: 1px solid var(--border);
+    padding: 32px 28px;
+    overflow-y: auto;
+  }
+  .sidebar-label {
     font-family: 'IBM Plex Mono', monospace;
-    font-size: 12px;
+    font-size: 10px;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: #999;
-    margin-bottom: 20px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
     display: block;
   }
 
-  /* INFO CARDS (ALTIJD UITGEKLAPT) */
+  /* INFO CARDS (STANDAARD OPEN) */
   .info-card {
+    background: #fff;
     border: 1px solid var(--border);
-    margin-bottom: 16px;
     border-radius: 4px;
+    margin-bottom: 12px;
   }
-  .info-card-header {
-    background: #fcfcfc;
+  .info-card-title {
     padding: 12px 16px;
     font-size: 13px;
     font-weight: 600;
+    background: #fafafa;
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     gap: 8px;
   }
-  .info-card-header::before { content: '●'; color: var(--accent-yellow); font-size: 10px; }
+  .info-card-title::before { content: '●'; color: var(--accent); font-size: 10px; }
   .info-card-body {
     padding: 16px;
     font-size: 12px;
-    color: var(--grey-text);
-    line-height: 1.6;
+    color: var(--text-muted);
+    display: block; /* Altijd open */
   }
   .info-tag {
     display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 9px;
-    font-weight: 700;
     padding: 2px 6px;
     background: #eee;
     margin-bottom: 8px;
     text-transform: uppercase;
   }
-  .info-tag.law { background: var(--info-dim); color: var(--info-blue); }
-  .info-tag.warn { background: var(--amber-dim); color: var(--amber); }
 
-  .result-card { border-left: 8px solid; padding: 24px; margin-bottom: 20px; border-radius: 4px; }
-  .result-card.verlegd { background: var(--green-dim); border-color: var(--green); }
-  .result-card.normaal { background: var(--red-dim); border-color: var(--red); }
-  .result-card.check { background: var(--amber-dim); border-color: var(--amber); }
+  .restart-btn {
+    background: var(--accent-dark); color: #fff; border: none;
+    padding: 12px 24px; cursor: pointer; font-weight: 600;
+    font-size: 12px; text-transform: uppercase; margin-top: 10px;
+  }
+  .restart-btn:hover { background: var(--accent); color: var(--accent-dark); }
 
   @media (max-width: 1100px) {
     .layout { grid-template-columns: 1fr; }
-    .sidebar { height: auto; border-left: none; border-top: 4px solid var(--accent-yellow); }
+    .sidebar { border-top: 4px solid var(--accent); }
   }
 </style>
 </head>
@@ -230,94 +249,271 @@
 
 <div class="header">
   <div class="header-badge">BESLISBOOM</div>
-  <h1>BTW Verlegging & Ketenaansprakelijkheid</h1>
-  <div class="progress-container">
-    <span class="progress-label">VOORTGANG</span>
+  <h1>BTW & WKa Verleggingsregeling</h1>
+  <div style="margin-left:auto; display:flex; align-items:center; gap:12px;">
+    <span style="color:#aaa; font-size:11px; font-weight:600;">VOORTGANG</span>
     <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
   </div>
 </div>
 
 <div class="layout">
   <div class="main">
+    <div class="breadcrumb" id="breadcrumb"></div>
     <div id="stepContainer"></div>
   </div>
 
   <div class="sidebar">
-    <span class="sidebar-title">Kennisbank & Bronnen</span>
+    <span class="sidebar-label">Geschiedenis</span>
+    <div id="historyList"></div>
+    <div id="historyEmpty" style="font-size:12px; color:#999;">Nog geen keuzes gemaakt.</div>
+
+    <div style="height:1px; background:#eee; margin:24px 0;"></div>
+
+    <span class="sidebar-label">Kennisbank (Bronnen & Toelichting)</span>
 
     <div class="info-card">
-      <div class="info-card-header">Wat is de verleggingsregeling?</div>
+      <div class="info-card-title">Wat is de verleggingsregeling?</div>
       <div class="info-card-body">
-        <span class="info-tag law">Belastingdienst</span><br>
-        De verleggingsregeling houdt in dat de btw wordt betaald door degene die de prestatie <em>afneemt</em> (de aannemer of inlener), niet door degene die de prestatie verricht.
-        De onderaannemer vermeldt op zijn factuur <strong>"btw verlegd"</strong> én het btw-identificatienummer van de hoofdaannemer.
+        <span class="info-tag">Belastingdienst</span><br>
+        De btw wordt betaald door degene die de prestatie <em>afneemt</em>. De onderaannemer vermeldt op zijn factuur <strong>"btw verlegd"</strong> én het btw-id van de hoofdaannemer.
       </div>
     </div>
 
     <div class="info-card">
-      <div class="info-card-header">Werk van stoffelijke aard</div>
+      <div class="info-card-title">Werk van stoffelijke aard</div>
       <div class="info-card-body">
-        <span class="info-tag law">WKa Handleiding</span><br>
-        <strong>Wel stoffelijk:</strong> bouwwerken, aanleg wegen, leggen leidingen, op/afbouwen steigers, bewerken land, schoonmaken sloten, onderhoud huizen/schepen, sloopwerk.<br><br>
-        <strong>Niet stoffelijk:</strong> werk van architect, constructeur, adviseur of accountant. Puur vervoer van goederen valt er ook buiten.
+        <span class="info-tag">WKa handleiding</span><br>
+        <strong>Wel:</strong> bouwwerken, wegen, leidingen, onderhoud gebouwen/schepen, sloopwerk.<br>
+        <strong>Niet:</strong> architect, constructeur, adviseur, puur transport.
       </div>
     </div>
 
     <div class="info-card">
-      <div class="info-card-header">Eigenbouwer</div>
+      <div class="info-card-title">Eigenbouwer</div>
       <div class="info-card-body">
-        <span class="info-tag law">Definitie</span><br>
-        Een eigenbouwer is een ondernemer die <em>zonder opdracht</em>, in de normale uitoefening van bedrijf, werk van stoffelijke aard uitvoert (bijv. woningcorporatie, projectontwikkeling).
-        <strong>Geen eigenbouwer:</strong> overheid die puur overheidstaken uitvoert.
+        <span class="info-tag">WKa handleiding</span><br>
+        Ondernemer die <em>zonder opdracht</em> in de normale uitoefening van bedrijf werk van stoffelijke aard uitvoert (bijv. woningcorporatie of projectontwikkelaar).
       </div>
     </div>
 
     <div class="info-card">
-      <div class="info-card-header">Uitzonderingen (50% & 10% regels)</div>
+      <div class="info-card-title">Uitzonderingen (50% & 10% regels)</div>
       <div class="info-card-body">
-        <span class="info-tag warn">Let op</span><br>
-        1. <strong>Werkplaats-regel:</strong> Als >50% van de manuren in de eigen werkplaats van de onderaannemer plaatsvindt, geldt de verlegging niet.<br><br>
-        2. <strong>10%-regel:</strong> Als de uitvoering ondergeschikt is aan verkoop (loongedeelte ≤ 10%), dan geldt geen verlegging (bijv. leveren + plaatsen keuken).
+        <span class="info-tag">Belastingdienst</span><br>
+        Geldt <strong>niet</strong> als >50% van manuren in de eigen werkplaats plaatsvinden, of als het loongedeelte ≤ 10% van de aanneemsom is (ondergeschikt aan verkoop).
       </div>
     </div>
-
+    
     <div class="info-card">
-      <div class="info-card-header">Factuureisen bij verlegging</div>
-      <div class="info-card-body">
-        <span class="info-tag law">Art. 12 Wet OB</span><br>
-        Verplichte vermeldingen:<br>
-        • "Btw verlegd"<br>
-        • "Artikel 12 vijfde lid Wet OB 1968"<br>
-        • Btw-id van de afnemer<br>
-        • Omschrijving werk en tijdvak
+        <div class="info-card-title">Factuurvereisten</div>
+        <div class="info-card-body">
+          <span class="info-tag">Wet OB</span><br>
+          Verplicht: "btw verlegd", "Artikel 12 lid 5 Wet OB 1968", Btw-id afnemer, en omschrijving van werk/tijdvak.
+        </div>
       </div>
-    </div>
-
-    <div class="info-card">
-      <div class="info-card-header">G-rekening & WKa</div>
-      <div class="info-card-body">
-        <span class="info-tag warn">Risicobeheersing</span><br>
-        Door te storten op de g-rekening (25% incl. btw of 20% bij verlegging) beperkt u de aansprakelijkheid voor loonheffingen van onderaannemers.
-      </div>
-    </div>
   </div>
 </div>
 
 <script>
-// DATA (Gebaseerd op jouw originele broncode)
 const steps = {
   start: {
     id: 'start',
-    number: 'Stap 1',
+    number: 'Stap 1 van 5',
     question: 'Is de afnemer een BTW-ondernemer?',
-    hint: 'De regeling geldt alleen tussen btw-ondernemers. Particulieren vallen hier altijd buiten.',
+    hint: 'De regeling geldt alleen tussen ondernemers. Particulieren vallen hierbuiten.',
     choices: [
-      { label: 'Ja', desc: 'Afnemer is een bedrijf of btw-plichtige entiteit', next: 'stoffelijk', class: 'yes' },
-      { label: 'Nee', desc: 'Particulier of niet-btw-belaste organisatie', next: 'result_normaal_particulier', class: 'no' }
+      { label: 'Ja', desc: 'Afnemer is btw-plichtig ondernemer', next: 'stoffelijk', class: 'yes' },
+      { label: 'Nee', desc: 'Particulier of niet-btw-belaste entiteit', next: 'result_normaal_particulier', class: 'no' }
     ]
   },
   stoffelijk: {
     id: 'stoffelijk',
-    number: 'Stap 2',
-    question: 'Betreft het werk van stoffelijke aard aan een onroerende zaak of schip?',
-    hint: 'Bou
+    number: 'Stap 2 van 5',
+    question: 'Betreft het werk van stoffelijke aard?',
+    hint: 'Bouw, infra, onderhoud of sloop aan onroerende zaken of schepen.',
+    choices: [
+      { label: 'Ja', desc: 'Fysiek/bouwtechnisch werk', next: 'aanneming', class: 'yes' },
+      { label: 'Nee', desc: 'Advies, ontwerp of transport', next: 'result_normaal_geen_stof', class: 'no' }
+    ]
+  },
+  aanneming: {
+    id: 'aanneming',
+    number: 'Stap 3 van 5',
+    question: 'Is er sprake van (onder)aanneming of personeelsuitlening?',
+    hint: 'Aanneming is een resultaatverbintenis in een keten.',
+    choices: [
+      { label: 'Ja', desc: 'Inzet in een keten van aanneming', next: 'werkplaats', class: 'yes' },
+      { label: 'Nee', desc: 'Directe opdracht zonder keten', next: 'result_normaal_geen_aanneming', class: 'no' }
+    ]
+  },
+  werkplaats: {
+    id: 'werkplaats',
+    number: 'Stap 4 van 5',
+    question: 'Wordt >50% op locatie uitgevoerd?',
+    hint: 'Vindt de uitvoering grotendeels op de bouwplaats plaats (niet in eigen fabriek)?',
+    choices: [
+      { label: 'Ja', desc: '>50% op de bouwplaats', next: 'eigenbouwer', class: 'yes' },
+      { label: 'Nee', desc: '>50% in eigen werkplaats', next: 'check_verkoop', class: 'no' }
+    ]
+  },
+  check_verkoop: {
+    id: 'check_verkoop',
+    number: 'Stap 4b',
+    question: 'Is het werk ondergeschikt aan verkoop?',
+    hint: 'Richtlijn: loonkosten ≤ 10% van de aanneemsom.',
+    choices: [
+      { label: 'Ja', desc: 'Bijkomend installatiewerk bij verkoop', next: 'result_normaal_verkoop', class: 'yes' },
+      { label: 'Nee', desc: 'Zuivere aanneming of loon > 10%', next: 'result_normaal_werkplaats', class: 'no' }
+    ]
+  },
+  eigenbouwer: {
+    id: 'eigenbouwer',
+    number: 'Stap 5 van 5',
+    question: 'Is de afnemer een eigenbouwer of aannemer in de keten?',
+    hint: 'Woningcorporaties, projectontwikkelaars en ketenaannemers gelden als zodanig.',
+    choices: [
+      { label: 'Ja', desc: 'Aannemer in keten of eigenbouwer', next: 'result_verlegd', class: 'yes' },
+      { label: 'Nee', desc: 'Zuivere opdrachtgever', next: 'result_normaal_opdrachtgever', class: 'no' }
+    ]
+  },
+
+  // RESULTATEN
+  result_verlegd: {
+    type: 'result', variant: 'verlegd', title: 'BTW VERLEGD',
+    desc: 'De verleggingsregeling is van toepassing. Factureer zonder btw.',
+    obligations: [
+      'Vermeld "btw verlegd, artikel 12 vijfde lid Wet OB 1968"',
+      'Vermeld Btw-id van hoofdaannemer op factuur',
+      'WKa van toepassing: overweeg g-rekening stortingen',
+      'Leg mandagenregisters aan'
+    ]
+  },
+  result_normaal_particulier: {
+    type: 'result', variant: 'normaal', title: '21% BTW FACTUREREN',
+    desc: 'Geen verlegging mogelijk bij particulieren.',
+    obligations: ['Factureer met 21% btw', 'Geen WKa aansprakelijkheid voor de klant']
+  },
+  result_normaal_geen_stof: {
+    type: 'result', variant: 'normaal', title: '21% BTW FACTUREREN',
+    desc: 'Geen fysiek werk aan onroerende zaak.',
+    obligations: ['Factureer met 21% btw', 'WKa niet van toepassing']
+  },
+  result_normaal_geen_aanneming: {
+    type: 'result', variant: 'normaal', title: '21% BTW FACTUREREN',
+    desc: 'Geen sprake van aanneming in een keten.',
+    obligations: ['Factureer met 21% btw']
+  },
+  result_normaal_werkplaats: {
+    type: 'result', variant: 'normaal', title: '21% BTW FACTUREREN',
+    desc: 'Uitzondering: werk vindt grotendeels in eigen bedrijf plaats.',
+    obligations: ['Factureer met 21% btw (art. 35 lid 4c InvW)']
+  },
+  result_normaal_verkoop: {
+    type: 'result', variant: 'normaal', title: '21% BTW FACTUREREN',
+    desc: 'Arbeid is ondergeschikt aan de koopovereenkomst.',
+    obligations: ['Factureer met 21% btw over het geheel']
+  },
+  result_normaal_opdrachtgever: {
+    type: 'result', variant: 'normaal', title: '21% BTW FACTUREREN',
+    desc: 'Afnemer is een zuivere opdrachtgever (geen eigenbouwer).',
+    obligations: ['Factureer opdrachtgever met 21% btw', 'U bent zelf wel aansprakelijk voor uw onderaannemers']
+  }
+};
+
+let currentStep = 'start';
+let history = [];
+
+function render() {
+  const step = steps[currentStep];
+  const container = document.getElementById('stepContainer');
+  
+  if (step.type === 'result') {
+    container.innerHTML = `
+      <div class="result-card ${step.variant}">
+        <div class="result-title">${step.title}</div>
+        <p class="result-desc">${step.desc}</p>
+      </div>
+      <div class="step-card">
+        <h3 style="font-size:13px; text-transform:uppercase; color:#999; margin-bottom:16px;">Verplichtingen & Aandachtspunten</h3>
+        <ul style="padding-left:20px; font-size:14px;">
+          ${step.obligations.map(o => `<li style="margin-bottom:8px">${o}</li>`).join('')}
+        </ul>
+        <button class="restart-btn" onclick="restart()">Opnieuw beginnen</button>
+      </div>
+    `;
+  } else {
+    container.innerHTML = `
+      <div class="step-card">
+        <div class="step-number">${step.number}</div>
+        <div class="step-question">${step.question}</div>
+        <div class="step-hint">${step.hint}</div>
+        <div class="choices">
+          ${step.choices.map(c => `
+            <button class="choice-btn ${c.class}" onclick="choose('${step.id}', '${c.label}', '${c.next}')">
+              <div class="choice-icon">${c.label[0]}</div>
+              <div>
+                <div style="font-weight:600">${c.label}</div>
+                <div style="font-size:12px; color:#666">${c.desc}</div>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+      ${history.length > 0 ? `<button class="restart-btn" style="background:none; color:#666; border:1px solid #ccc;" onclick="goBack()">← Vorige stap</button>` : ''}
+    `;
+  }
+  renderBreadcrumb();
+  renderHistory();
+  updateProgress();
+}
+
+function choose(stepId, label, next) {
+  const step = steps[stepId];
+  history.push({ question: step.question, label, from: stepId });
+  currentStep = next;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack() {
+  const prev = history.pop();
+  currentStep = prev.from;
+  render();
+}
+
+function restart() {
+  history = [];
+  currentStep = 'start';
+  render();
+}
+
+function renderBreadcrumb() {
+  const bc = document.getElementById('breadcrumb');
+  const crumbs = ['Start', ...history.map(h => h.label)];
+  bc.innerHTML = crumbs.map((c, i) => `<span class="crumb ${i===crumbs.length-1?'active':''}">${c}</span>`).join('<span class="crumb-sep">›</span>');
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const empty = document.getElementById('historyEmpty');
+  if (history.length === 0) { empty.style.display = 'block'; list.innerHTML = ''; return; }
+  empty.style.display = 'none';
+  list.innerHTML = history.map(h => `
+    <div style="font-size:12px; padding:6px 0; border-bottom:1px solid #eee; display:flex; align-items:center; gap:8px;">
+      <div style="width:6px; height:6px; background:var(--accent); border-radius:50%;"></div>
+      <span>${h.question}: <strong>${h.label}</strong></span>
+    </div>
+  `).join('');
+}
+
+function updateProgress() {
+  const keys = ['start', 'stoffelijk', 'aanneming', 'werkplaats', 'eigenbouwer'];
+  const idx = keys.indexOf(currentStep);
+  const pct = currentStep.includes('result') ? 100 : (idx / 5) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+render();
+</script>
+</body>
+</html>
