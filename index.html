@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTW & WKa Beslisboom</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  /* KLEURENPALET (Geel, Zwart, Wit) */
+  :root {
+    --accent-yellow: #FFD100;
+    --dark-black: #1a1a1a;
+    --grey-text: #555555;
+    --bg: #f4f4f4;
+    --surface: #ffffff;
+    --border: #dddddd;
+    --green: #28a745;
+    --green-dim: #e8f5e9;
+    --red: #dc3545;
+    --red-dim: #fdecea;
+    --amber: #d29922;
+    --amber-dim: #fff8e1;
+    --info-blue: #0066cc;
+    --info-dim: #e3f2fd;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--dark-black);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--dark-black);
+    border-bottom: 4px solid var(--accent-yellow);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  .header-badge {
+    background: var(--accent-yellow);
+    color: var(--dark-black);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+  }
+  .header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .progress-container {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress-label { font-size: 11px; color: #aaa; font-weight: 600; }
+  .progress-bar {
+    height: 4px;
+    background: #333;
+    width: 120px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent-yellow);
+    transition: width 0.4s ease;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 0;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    padding: 40px 48px;
+    background: var(--bg);
+    min-height: calc(100vh - 70px);
+  }
+
+  /* STEP CARD */
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 40px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  }
+  .step-number {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--dark-black);
+    background: var(--accent-yellow);
+    display: inline-block;
+    padding: 2px 8px;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+  .step-question {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .step-hint {
+    font-size: 14px;
+    color: var(--grey-text);
+    margin-bottom: 32px;
+    padding-left: 12px;
+    border-left: 3px solid var(--accent-yellow);
+  }
+
+  /* BUTTONS */
+  .choices { display: flex; flex-direction: column; gap: 12px; }
+  .choice-btn {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    padding: 16px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    font-size: 15px;
+  }
+  .choice-btn:hover { border-color: var(--dark-black); transform: translateX(5px); }
+  .choice-btn.yes:hover { border-color: var(--green); }
+  .choice-btn.no:hover { border-color: var(--red); }
+  .choice-icon {
+    width: 30px; height: 30px; border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; background: #f0f0f0;
+  }
+  .restart-btn {
+    background: var(--dark-black); color: #fff; border: none;
+    padding: 12px 24px; cursor: pointer; font-weight: 600;
+    text-transform: uppercase; font-size: 12px; margin-top: 10px;
+  }
+  .restart-btn:hover { background: var(--accent-yellow); color: var(--dark-black); }
+
+  /* SIDEBAR KENNISBANK */
+  .sidebar {
+    background: #fff;
+    border-left: 1px solid var(--border);
+    padding: 32px;
+    height: calc(100vh - 70px);
+    overflow-y: auto;
+    position: sticky;
+    top: 70px;
+  }
+  .sidebar-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #999;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  /* INFO CARDS (ALTIJD UITGEKLAPT) */
+  .info-card {
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    border-radius: 4px;
+  }
+  .info-card-header {
+    background: #fcfcfc;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .info-card-header::before { content: '●'; color: var(--accent-yellow); font-size: 10px; }
+  .info-card-body {
+    padding: 16px;
+    font-size: 12px;
+    color: var(--grey-text);
+    line-height: 1.6;
+  }
+  .info-tag {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    background: #eee;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .info-tag.law { background: var(--info-dim); color: var(--info-blue); }
+  .info-tag.warn { background: var(--amber-dim); color: var(--amber); }
+
+  .result-card { border-left: 8px solid; padding: 24px; margin-bottom: 20px; border-radius: 4px; }
+  .result-card.verlegd { background: var(--green-dim); border-color: var(--green); }
+  .result-card.normaal { background: var(--red-dim); border-color: var(--red); }
+  .result-card.check { background: var(--amber-dim); border-color: var(--amber); }
+
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { height: auto; border-left: none; border-top: 4px solid var(--accent-yellow); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">BESLISBOOM</div>
+  <h1>BTW Verlegging & Ketenaansprakelijkheid</h1>
+  <div class="progress-container">
+    <span class="progress-label">VOORTGANG</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="main">
+    <div id="stepContainer"></div>
+  </div>
+
+  <div class="sidebar">
+    <span class="sidebar-title">Kennisbank & Bronnen</span>
+
+    <div class="info-card">
+      <div class="info-card-header">Wat is de verleggingsregeling?</div>
+      <div class="info-card-body">
+        <span class="info-tag law">Belastingdienst</span><br>
+        De verleggingsregeling houdt in dat de btw wordt betaald door degene die de prestatie <em>afneemt</em> (de aannemer of inlener), niet door degene die de prestatie verricht.
+        De onderaannemer vermeldt op zijn factuur <strong>"btw verlegd"</strong> én het btw-identificatienummer van de hoofdaannemer.
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-header">Werk van stoffelijke aard</div>
+      <div class="info-card-body">
+        <span class="info-tag law">WKa Handleiding</span><br>
+        <strong>Wel stoffelijk:</strong> bouwwerken, aanleg wegen, leggen leidingen, op/afbouwen steigers, bewerken land, schoonmaken sloten, onderhoud huizen/schepen, sloopwerk.<br><br>
+        <strong>Niet stoffelijk:</strong> werk van architect, constructeur, adviseur of accountant. Puur vervoer van goederen valt er ook buiten.
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-header">Eigenbouwer</div>
+      <div class="info-card-body">
+        <span class="info-tag law">Definitie</span><br>
+        Een eigenbouwer is een ondernemer die <em>zonder opdracht</em>, in de normale uitoefening van bedrijf, werk van stoffelijke aard uitvoert (bijv. woningcorporatie, projectontwikkeling).
+        <strong>Geen eigenbouwer:</strong> overheid die puur overheidstaken uitvoert.
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-header">Uitzonderingen (50% & 10% regels)</div>
+      <div class="info-card-body">
+        <span class="info-tag warn">Let op</span><br>
+        1. <strong>Werkplaats-regel:</strong> Als >50% van de manuren in de eigen werkplaats van de onderaannemer plaatsvindt, geldt de verlegging niet.<br><br>
+        2. <strong>10%-regel:</strong> Als de uitvoering ondergeschikt is aan verkoop (loongedeelte ≤ 10%), dan geldt geen verlegging (bijv. leveren + plaatsen keuken).
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-header">Factuureisen bij verlegging</div>
+      <div class="info-card-body">
+        <span class="info-tag law">Art. 12 Wet OB</span><br>
+        Verplichte vermeldingen:<br>
+        • "Btw verlegd"<br>
+        • "Artikel 12 vijfde lid Wet OB 1968"<br>
+        • Btw-id van de afnemer<br>
+        • Omschrijving werk en tijdvak
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-header">G-rekening & WKa</div>
+      <div class="info-card-body">
+        <span class="info-tag warn">Risicobeheersing</span><br>
+        Door te storten op de g-rekening (25% incl. btw of 20% bij verlegging) beperkt u de aansprakelijkheid voor loonheffingen van onderaannemers.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// DATA (Gebaseerd op jouw originele broncode)
+const steps = {
+  start: {
+    id: 'start',
+    number: 'Stap 1',
+    question: 'Is de afnemer een BTW-ondernemer?',
+    hint: 'De regeling geldt alleen tussen btw-ondernemers. Particulieren vallen hier altijd buiten.',
+    choices: [
+      { label: 'Ja', desc: 'Afnemer is een bedrijf of btw-plichtige entiteit', next: 'stoffelijk', class: 'yes' },
+      { label: 'Nee', desc: 'Particulier of niet-btw-belaste organisatie', next: 'result_normaal_particulier', class: 'no' }
+    ]
+  },
+  stoffelijk: {
+    id: 'stoffelijk',
+    number: 'Stap 2',
+    question: 'Betreft het werk van stoffelijke aard aan een onroerende zaak of schip?',
+    hint: 'Bou
